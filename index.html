@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>👶 宝宝加载中...</title>
+    <style>
+        /* --- 全局样式 --- */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            color: #333;
+            user-select: none;
+        }
+
+        /* --- 手机容器 --- */
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 顶部 Header --- */
+        .header {
+            background: #ff6b81;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255, 107, 129, 0.4);
+            margin-bottom: 20px;
+        }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 800; }
+        .header p { margin: 5px 0 0; font-size: 13px; opacity: 0.9; }
+
+        /* --- 主显示区 --- */
+        .display-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        /* 角色球 Emoji */
+        .char-wrapper {
+            width: 140px;
+            height: 140px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 4px solid #fff;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite ease-in-out;
+            transition: transform 0.2s;
+        }
+        .char-wrapper.pulse { transform: scale(1.1); }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* 状态文字气泡 */
+        .status-bubble {
+            background: #f1f2f6;
+            padding: 15px 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+            border: 1px solid #e1e1e1;
+        }
+        .status-main { font-size: 18px; font-weight: bold; color: #ff4757; margin-bottom: 5px; line-height: 1.4; }
+        .status-sub { font-size: 13px; color: #7f8fa6; transition: color 0.3s; }
+
+        /* --- 进度条系统 --- */
+        .progress-section { width: 100%; margin-bottom: 30px; }
+        .progress-info {
+            display: flex; justify-content: space-between;
+            font-size: 14px; color: #57606f; margin-bottom: 8px; font-weight: 600;
+        }
+        .progress-track {
+            height: 20px; background: #dfe4ea; border-radius: 10px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #ff9ff3, #feca57);
+            border-radius: 10px;
+            transition: width 0.3s ease-out;
+            position: relative;
+        }
+
+        /* --- 底部按钮区 --- */
+        .controls-panel {
+            background: white;
+            padding: 20px;
+            border-top: 1px solid #f1f2f6;
+        }
+
+        .grid-buttons {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;
+        }
+
+        .pay-btn {
+            border: none; border-radius: 12px; padding: 15px 10px;
+            color: white; cursor: pointer; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .pay-btn:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,0); }
+
+        .btn-lv1 { background: #2ed573; }
+        .btn-lv2 { background: #1e90ff; }
+        .btn-lv3 { background: #ff4757; }
+        .btn-lv4 { background: linear-gradient(135deg, #ffa502, #ff6348); }
+
+        .btn-name { font-size: 15px; font-weight: bold; }
+        .btn-price { font-size: 12px; opacity: 0.9; }
+
+        /* --- 滚动日志 --- */
+        .log-container {
+            height: 80px; overflow-y: hidden;
+            font-size: 12px; color: #999; text-align: center;
+            display: flex; flex-direction: column; justify-content: flex-end;
+        }
+        .log-item { margin-top: 5px; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+        .highlight { color: #ff4757; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>👶 云养娃计划</h1>
+        <p>婚礼特别企划 · 纯属娱乐</p>
+    </div>
+
+    <div class="display-area">
+        <div class="char-wrapper" id="charDisplay">🤔</div>
+
+        <div class="status-bubble">
+            <div class="status-main">宝宝加载中...<br>众筹纸尿裤</div>
+            <div class="status-sub" id="subStatusText">资金池空空如也，造人计划暂停</div>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-info">
+                <span>⚡ 孵化进度</span>
+                <span id="percentText">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-panel">
+        <div class="grid-buttons">
+            <button class="pay-btn btn-lv1" onclick="addProgress(6.66)">
+                <span class="btn-name">🍭 奶嘴</span>
+                <span class="btn-price">¥6.66</span>
+            </button>
+            <button class="pay-btn btn-lv2" onclick="addProgress(88.88)">
+                <span class="btn-name">🩲 纸尿裤</span>
+                <span class="btn-price">¥88.88</span>
+            </button>
+            <button class="pay-btn btn-lv3" onclick="addProgress(200)">
+                <span class="btn-name">🚗 婴儿车</span>
+                <span class="btn-price">¥200</span>
+            </button>
+            <button class="pay-btn btn-lv4" onclick="addProgress(520)">
+                <span class="btn-name">👑 认干爹/干妈</span>
+                <span class="btn-price">¥520</span>
+            </button>
+        </div>
+
+        <div class="log-container" id="logArea">
+            <div class="log-item">系统：等待投喂中...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- ⚙️ 游戏设置 ---
+    const TARGET_MONEY = 2000; // 目标金额
+    let currentMoney = 0;
+
+    // --- DOM 元素 ---
+    const els = {
+        char: document.getElementById('charDisplay'),
+        subText: document.getElementById('subStatusText'),
+        bar: document.getElementById('progressBar'),
+        pct: document.getElementById('percentText'),
+        logs: document.getElementById('logArea')
+    };
+
+    // --- 🚀 核心逻辑 ---
+    function addProgress(amount) {
+        currentMoney += amount;
+        
+        // 震动反馈
+        if (navigator.vibrate) navigator.vibrate(50);
+
+        // 计算百分比
+        let percent = (currentMoney / TARGET_MONEY) * 100;
+        if (percent > 100) percent = 100;
+
+        // 更新进度条 UI
+        els.bar.style.width = percent + "%";
+        els.pct.innerText = percent.toFixed(1) + "%";
+
+        // 更新文案状态
+        updateState(percent);
+
+        // 插入日志
+        addLog(`🎉 收到赞助 <span class="highlight">¥${amount}</span> 进度+${percent.toFixed(1)}%`);
+        
+        // 表情跳动特效
+        els.char.classList.add('pulse');
+        setTimeout(() => els.char.classList.remove('pulse'), 200);
+    }
+
+    // --- 📝 状态文案更新逻辑 ---
+    function updateState(percent) {
+        if (percent < 20) {
+            els.char.innerText = "🤔";
+            els.subText.innerText = "资金池空空如也，造人计划暂停";
+        } 
+        else if (percent >= 20 && percent < 50) {
+            els.char.innerText = "🤰"; 
+            els.subText.innerText = "进度喜人！备孕成功，正在囤货...";
+        } 
+        else if (percent >= 50 && percent < 80) {
+            els.char.innerText = "🛒"; 
+            els.subText.innerText = "装备齐全！万事俱备，只欠东风！";
+        } 
+        else if (percent >= 80 && percent < 100) {
+            els.char.innerText = "🏥"; 
+            els.subText.innerText = "即将达成！产房门口排队中...";
+        } 
+        else if (percent >= 100) {
+            els.char.innerText = "👶";
+            els.bar.style.background = "#2ed573";
+            els.subText.innerText = "通关！感谢各位老板，孩子生啦！";
+            els.subText.style.color = "#2ed573";
+            els.subText.style.fontWeight = "bold";
+        }
+    }
+
+    // --- 日志滚动 ---
+    function addLog(htmlMsg) {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = htmlMsg;
+        els.logs.appendChild(div);
+        els.logs.scrollTop = els.logs.scrollHeight;
+        if(els.logs.children.length > 3) {
+            els.logs.removeChild(els.logs.children[0]);
+        }
+    }
+</script>
+
+</body>
+</html>
